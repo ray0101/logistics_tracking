@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>国内外物流快递查询</title>
-  <script type="module" crossorigin src="./assets/main-Cc0imb7D.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/main-VLQfqGWh.css">
+  <script type="module" crossorigin src="./assets/main-DAeH9Qi2.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-gWR6iW88.css">
 </head>
 <body>
   <div class="app-container">
@@ -365,6 +365,28 @@
                 <div class="setting-desc">在「自动更新」页按表格单独开启或关闭</div>
               </div>
               <button class="btn btn-secondary btn-sm" id="goToBindingsBtn" type="button">去管理</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="group-title">字段捷径</div>
+          <div class="info-card">
+            <div class="setting-item">
+              <div>
+                <div class="setting-label">API Key</div>
+                <div class="setting-desc">填写到「国内外物流快递查询」字段捷径的授权中，查询扣当前账户额度</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="apiKeyGenerateBtn" type="button" style="display:none;">生成</button>
+            </div>
+            <div class="api-key-box" id="apiKeyBox" style="display:none;">
+              <input class="form-input api-key-input" id="apiKeyInput" type="password" readonly aria-label="API Key">
+              <div class="api-key-actions">
+                <button class="btn btn-secondary btn-sm" id="apiKeyToggleBtn" type="button">显示</button>
+                <button class="btn btn-secondary btn-sm" id="apiKeyCopyBtn" type="button">复制</button>
+                <button class="btn btn-secondary btn-sm" id="apiKeyResetBtn" type="button">重置</button>
+              </div>
+              <p class="hint">请勿泄露。重置后旧 Key 立即失效，需在捷径中重新填写。</p>
             </div>
           </div>
         </div>
