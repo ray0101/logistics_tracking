@@ -3,1597 +3,651 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>物流追踪</title>
-  <style>
-    :root {
-      --sidebar-width: 360px;
-      --primary-color: #3370ff;
-      --primary-light: #eef2ff;
-      --primary-rgb: 51,112,255;
-      --success-color: #34c724;
-      --success-light: #edf9eb;
-      --warning-color: #f5a623;
-      --warning-light: #fef6e6;
-      --danger-color: #f54a45;
-      --danger-light: #fdeaeb;
-      --bg-color: #ffffff;
-      --card-bg: #f7f8fa;
-      --text-primary: #1f2329;
-      --text-secondary: #8f959e;
-      --text-tertiary: #c0c4cc;
-      --border-color: #e5e6eb;
-      --border-light: #f0f1f3;
-      --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
-      --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 14px;
-    }
-
-    [data-theme="dark"] {
-      --primary-color: #4c83ff;
-      --primary-light: #1a2640;
-      --primary-rgb: 76,131,255;
-      --success-color: #4dd62b;
-      --success-light: #1a2e1a;
-      --warning-color: #f5a623;
-      --warning-light: #2e2618;
-      --danger-color: #f76560;
-      --danger-light: #2e1a1a;
-      --bg-color: #141414;
-      --card-bg: #1e1e1e;
-      --text-primary: #e8e8e8;
-      --text-secondary: #8c8c8c;
-      --text-tertiary: #555;
-      --border-color: #333;
-      --border-light: #262626;
-      --shadow-sm: 0 1px 2px rgba(0,0,0,0.2);
-      --shadow-md: 0 4px 12px rgba(0,0,0,0.3);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background-color: var(--bg-color);
-      color: var(--text-primary);
-      font-size: 14px;
-      overflow-x: hidden;
-      width: var(--sidebar-width);
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .app-container {
-      width: 100%;
-      min-height: 100vh;
-    }
-
-    /* ===== Nav tabs ===== */
-    .nav-tabs-custom {
-      display: flex;
-      border-bottom: 1px solid var(--border-color);
-      background: var(--bg-color);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      padding: 0 4px;
-    }
-
-    .nav-tab {
-      flex: 1;
-      text-align: center;
-      padding: 10px 4px 8px;
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
-      color: var(--text-secondary);
-      font-size: 11px;
-      transition: all 0.2s;
-      user-select: none;
-    }
-
-    .nav-tab:hover {
-      color: var(--text-primary);
-    }
-
-    .nav-tab.active {
-      color: var(--primary-color);
-      border-bottom-color: var(--primary-color);
-      font-weight: 600;
-    }
-
-    .nav-tab .tab-icon {
-      display: block;
-      font-size: 18px;
-      margin-bottom: 3px;
-    }
-
-    /* ===== Page sections ===== */
-    .page-section {
-      display: none;
-      padding: 16px;
-    }
-
-    .page-section.active {
-      display: block;
-    }
-
-    /* ===== Cards ===== */
-    .info-card {
-      background: var(--card-bg);
-      border-radius: var(--radius-md);
-      padding: 14px;
-      margin-bottom: 10px;
-      border: 1px solid var(--border-light);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .info-card .card-title {
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-bottom: 4px;
-    }
-
-    .info-card .card-value {
-      font-size: 20px;
-      font-weight: 600;
-    }
-
-    .info-card .card-value.vip {
-      color: var(--warning-color);
-    }
-
-    /* ===== Status row ===== */
-    .status-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border-light);
-    }
-
-    .status-row:last-child {
-      border-bottom: none;
-    }
-
-    .status-label {
-      color: var(--text-secondary);
-      font-size: 13px;
-    }
-
-    .status-value {
-      font-size: 13px;
-      font-weight: 500;
-    }
-
-    /* ===== Buttons ===== */
-    .btn-primary-custom {
-      background: var(--primary-color);
-      color: #fff;
-      border: none;
-      border-radius: var(--radius-sm);
-      padding: 10px 16px;
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-      width: 100%;
-      transition: all 0.2s;
-      box-shadow: 0 2px 6px rgba(var(--primary-rgb), 0.3);
-    }
-
-    .btn-primary-custom:hover {
-      filter: brightness(1.08);
-      box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.35);
-    }
-
-    .btn-primary-custom:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary-custom:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-      box-shadow: none;
-      filter: none;
-    }
-
-    .btn-outline-custom {
-      background: transparent;
-      color: var(--primary-color);
-      border: 1px solid var(--primary-color);
-      border-radius: var(--radius-sm);
-      padding: 10px 16px;
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-      width: 100%;
-      transition: all 0.15s;
-    }
-
-    .btn-outline-custom:hover {
-      background: var(--primary-color);
-      color: #fff;
-    }
-
-    .btn-outline-custom:active {
-      transform: scale(0.98);
-    }
-
-    .btn-sm-custom {
-      padding: 5px 14px;
-      font-size: 12px;
-      width: auto;
-      border-radius: var(--radius-sm);
-    }
-
-    .btn-danger {
-      color: var(--danger-color) !important;
-      border-color: var(--danger-color) !important;
-    }
-
-    .btn-danger:hover {
-      background: var(--danger-color) !important;
-      color: #fff !important;
-    }
-
-    /* ===== Form controls ===== */
-    .form-group {
-      margin-bottom: 12px;
-    }
-
-    .form-label-custom {
-      display: block;
-      font-size: 13px;
-      font-weight: 500;
-      margin-bottom: 5px;
-      color: var(--text-primary);
-    }
-
-    .form-input {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-sm);
-      font-size: 13px;
-      background: var(--bg-color);
-      color: var(--text-primary);
-      outline: none;
-      transition: all 0.2s;
-    }
-
-    .form-input:focus {
-      border-color: var(--primary-color);
-      box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.1);
-    }
-
-    .form-input::placeholder {
-      color: var(--text-tertiary);
-    }
-
-    select.form-input {
-      appearance: auto;
-    }
-
-    /* ===== Badge ===== */
-    .badge-vip {
-      background: linear-gradient(135deg, #f5a623, #f7c948);
-      color: #fff;
-      padding: 2px 10px;
-      border-radius: 10px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .badge-free {
-      background: var(--text-tertiary);
-      color: #fff;
-      padding: 2px 10px;
-      border-radius: 10px;
-      font-size: 11px;
-      cursor: pointer;
-    }
-
-    /* ===== VIP Tooltip ===== */
-    .vip-tooltip {
-      position: relative;
-    }
-
-    .vip-tooltip .vip-tooltip-content {
-      display: none;
-      position: absolute;
-      top: calc(100% + 8px);
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--bg-color);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-      min-width: 220px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-      z-index: 500;
-      text-align: left;
-      pointer-events: none;
-    }
-
-    .vip-tooltip .vip-tooltip-content::before {
-      content: '';
-      position: absolute;
-      top: -5px;
-      left: 50%;
-      transform: translateX(-50%) rotate(45deg);
-      width: 8px;
-      height: 8px;
-      background: var(--bg-color);
-      border-left: 1px solid var(--border-color);
-      border-top: 1px solid var(--border-color);
-    }
-
-    .vip-tooltip:hover .vip-tooltip-content {
-      display: block;
-      animation: tooltipFadeIn 0.15s ease-out;
-    }
-
-    @keyframes tooltipFadeIn {
-      from { opacity: 0; transform: translateX(-50%) translateY(-4px); }
-      to { opacity: 1; transform: translateX(-50%) translateY(0); }
-    }
-
-    .vip-tooltip .vip-tooltip-title {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-primary);
-      margin-bottom: 8px;
-    }
-
-    .vip-tooltip .vip-benefit-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--text-secondary);
-      padding: 3px 0;
-    }
-
-    .vip-tooltip .vip-benefit-item .check {
-      color: var(--success-color);
-      font-size: 11px;
-      flex-shrink: 0;
-    }
-
-    .vip-tooltip .vip-benefit-item .cross {
-      color: var(--text-tertiary);
-      font-size: 11px;
-      flex-shrink: 0;
-    }
-
-    /* ===== Binding card ===== */
-    .binding-card {
-      background: var(--card-bg);
-      border-radius: var(--radius-md);
-      padding: 14px;
-      margin-bottom: 10px;
-      border: 1px solid var(--border-light);
-      box-shadow: var(--shadow-sm);
-      transition: all 0.2s;
-    }
-
-    .binding-card:hover {
-      border-color: var(--primary-color);
-      box-shadow: var(--shadow-md);
-    }
-
-    .binding-card .binding-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .binding-card .binding-title-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .binding-card .binding-icon {
-      font-size: 18px;
-    }
-
-    .binding-card .binding-name {
-      font-weight: 600;
-      font-size: 14px;
-    }
-
-    .binding-card .binding-status {
-      font-size: 11px;
-      padding: 2px 10px;
-      border-radius: 10px;
-      white-space: nowrap;
-      font-weight: 500;
-    }
-
-    .binding-card .binding-status.active {
-      background: var(--success-light);
-      color: var(--success-color);
-    }
-
-    .binding-card .binding-status.error {
-      background: var(--danger-light);
-      color: var(--danger-color);
-    }
-
-    /* ===== Binding meta rows ===== */
-    .binding-meta {
-      margin-bottom: 10px;
-    }
-
-    .meta-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 4px 0;
-      font-size: 12px;
-    }
-
-    .meta-label {
-      color: var(--text-secondary);
-      flex-shrink: 0;
-    }
-
-    .meta-value {
-      color: var(--text-primary);
-      text-align: right;
-      max-width: 60%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .meta-value.mono {
-      font-family: "SF Mono", "Cascadia Code", Consolas, monospace;
-      font-size: 11px;
-      color: var(--text-tertiary);
-    }
-
-    .meta-empty {
-      color: var(--text-tertiary);
-      font-style: italic;
-    }
-
-    .tag-on {
-      background: var(--success-light);
-      color: var(--success-color);
-      padding: 2px 10px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 600;
-    }
-
-    .tag-off {
-      background: var(--border-light);
-      color: var(--text-tertiary);
-      padding: 2px 10px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 600;
-    }
-
-    /* ===== Scan row ===== */
-    .binding-scan-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 0;
-      border-top: 1px solid var(--border-light);
-      border-bottom: 1px solid var(--border-light);
-      margin-bottom: 8px;
-    }
-
-    .scan-label {
-      font-size: 11px;
-      color: var(--text-tertiary);
-      margin-right: 2px;
-    }
-
-    .scan-time {
-      font-size: 12px;
-      color: var(--text-secondary);
-      font-family: "SF Mono", "Cascadia Code", Consolas, monospace;
-    }
-
-    .scan-tag {
-      font-size: 10px;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-weight: 600;
-      letter-spacing: 0.3px;
-    }
-
-    .scan-tag.scanning {
-      background: var(--primary-light);
-      color: var(--primary-color);
-      animation: pulse-tag 1.5s ease-in-out infinite;
-    }
-
-    @keyframes pulse-tag {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.6; }
-    }
-
-    .scan-tag.failed {
-      background: var(--danger-light);
-      color: var(--danger-color);
-    }
-
-    .scan-tag.done {
-      background: var(--success-light);
-      color: var(--success-color);
-    }
-
-    /* ===== Health section ===== */
-    .binding-health-section {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 14px;
-      align-items: center;
-      font-size: 12px;
-      color: var(--text-secondary);
-      min-height: 20px;
-    }
-
-    .health-stat strong {
-      color: var(--text-primary);
-    }
-
-    .binding-card .binding-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .binding-card .binding-actions button {
-      flex: 1;
-    }
-
-    /* ===== Progress ===== */
-    .progress-bar-custom {
-      height: 4px;
-      background: var(--border-light);
-      border-radius: 2px;
-      overflow: hidden;
-      margin: 10px 0;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--primary-color), #6ea0ff);
-      border-radius: 2px;
-      transition: width 0.3s;
-    }
-
-    /* ===== Loading ===== */
-    .loading-spinner {
-      display: inline-block;
-      width: 16px;
-      height: 16px;
-      border: 2px solid var(--border-color);
-      border-top-color: var(--primary-color);
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .loading-text {
-      color: var(--text-secondary);
-      font-size: 13px;
-    }
-
-    /* ===== Toast ===== */
-    .toast-container {
-      position: fixed;
-      top: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 1000;
-      width: 88%;
-    }
-
-    .toast-msg {
-      padding: 10px 16px;
-      border-radius: var(--radius-sm);
-      margin-bottom: 8px;
-      font-size: 13px;
-      font-weight: 500;
-      box-shadow: var(--shadow-md);
-      animation: slideDown 0.3s ease-out;
-    }
-
-    .toast-msg.success {
-      background: var(--success-light);
-      color: var(--success-color);
-      border: 1px solid rgba(52, 199, 36, 0.2);
-    }
-
-    .toast-msg.error {
-      background: var(--danger-light);
-      color: var(--danger-color);
-      border: 1px solid rgba(245, 74, 69, 0.2);
-    }
-
-    .toast-msg.info {
-      background: var(--primary-light);
-      color: var(--primary-color);
-      border: 1px solid rgba(var(--primary-rgb), 0.2);
-    }
-
-    @keyframes slideDown {
-      from { opacity: 0; transform: translateY(-10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ===== Modal ===== */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(0,0,0,0.45);
-      z-index: 200;
-      backdrop-filter: blur(4px);
-    }
-
-    .modal-overlay.active {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .modal-content {
-      background: var(--bg-color);
-      border-radius: var(--radius-lg);
-      padding: 22px;
-      width: 90%;
-      max-width: 340px;
-      max-height: 80vh;
-      overflow-y: auto;
-      box-shadow: 0 16px 48px rgba(0,0,0,0.15);
-      animation: modalIn 0.2s ease-out;
-    }
-
-    @keyframes modalIn {
-      from { opacity: 0; transform: scale(0.95) translateY(8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    .modal-title {
-      font-size: 16px;
-      font-weight: 600;
-      margin-bottom: 18px;
-    }
-
-    /* ===== Query result ===== */
-    .query-result-item {
-      background: var(--card-bg);
-      border-radius: var(--radius-sm);
-      padding: 12px;
-      margin-bottom: 8px;
-      border: 1px solid var(--border-light);
-    }
-
-    .query-result-item .tracking-number {
-      font-weight: 600;
-      margin-bottom: 4px;
-      font-family: "SF Mono", "Cascadia Code", Consolas, monospace;
-      font-size: 13px;
-    }
-
-    .query-result-item .tracking-status {
-      font-size: 12px;
-      color: var(--text-secondary);
-      line-height: 1.5;
-    }
-
-    /* ===== Package list ===== */
-    .package-card {
-      background: var(--card-bg);
-      border-radius: var(--radius-md);
-      padding: 14px;
-      margin-bottom: 8px;
-      border: 1px solid var(--border-light);
-      cursor: pointer;
-      transition: all 0.2s;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .package-card:hover,
-    .package-card.selected {
-      border-color: var(--primary-color);
-      box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.08);
-    }
-
-    .package-card .pkg-name {
-      font-weight: 600;
-      font-size: 14px;
-    }
-
-    .package-card .pkg-desc {
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    .package-card .pkg-price {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--primary-color);
-      margin-top: 6px;
-    }
-
-    /* ===== Tutorial steps ===== */
-    .tutorial-step {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .tutorial-step .step-num {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--primary-color);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 600;
-      flex-shrink: 0;
-    }
-
-    .tutorial-step .step-content {
-      font-size: 13px;
-      line-height: 1.6;
-    }
-
-    /* ===== Toggle switch ===== */
-    .toggle-switch {
-      position: relative;
-      width: 40px;
-      height: 22px;
-      display: inline-block;
-      flex-shrink: 0;
-    }
-
-    .toggle-switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-
-    .toggle-slider {
-      position: absolute;
-      cursor: pointer;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: var(--border-color);
-      border-radius: 22px;
-      transition: 0.25s;
-    }
-
-    .toggle-slider:before {
-      position: absolute;
-      content: "";
-      height: 16px;
-      width: 16px;
-      left: 3px;
-      bottom: 3px;
-      background: white;
-      border-radius: 50%;
-      transition: 0.25s;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
-    }
-
-    .toggle-switch input:checked + .toggle-slider {
-      background: var(--primary-color);
-    }
-
-    .toggle-switch input:checked + .toggle-slider:before {
-      transform: translateX(18px);
-    }
-
-    /* ===== Empty state ===== */
-    .empty-state {
-      text-align: center;
-      padding: 40px 16px;
-      color: var(--text-secondary);
-    }
-
-    .empty-state .empty-icon {
-      font-size: 44px;
-      margin-bottom: 12px;
-      opacity: 0.7;
-    }
-
-    .empty-state p {
-      line-height: 1.5;
-    }
-
-    /* ===== Scrollbar ===== */
-    ::-webkit-scrollbar {
-      width: 4px;
-    }
-
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    ::-webkit-scrollbar-thumb {
-      background: var(--border-color);
-      border-radius: 2px;
-    }
-
-    /* ===== Section header ===== */
-    .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .section-title {
-      font-size: 16px;
-      font-weight: 600;
-    }
-
-    .section-action {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--primary-color);
-      cursor: pointer;
-      padding: 4px 10px;
-      border-radius: var(--radius-sm);
-      transition: background 0.2s;
-    }
-
-    .section-action:hover {
-      background: var(--primary-light);
-    }
-
-    /* ===== Workflow cards ===== */
-    .workflow-card {
-      background: var(--card-bg);
-      border-radius: var(--radius-md);
-      padding: 16px;
-      margin-bottom: 12px;
-      border: 1px solid var(--border-light);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .workflow-card-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .workflow-step-badge {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: var(--primary-color);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: 600;
-      flex-shrink: 0;
-    }
-
-    .workflow-card-title {
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    .optional-tag {
-      font-size: 11px;
-      color: var(--text-tertiary);
-      background: var(--bg-color);
-      padding: 1px 7px;
-      border-radius: 4px;
-      margin-left: 4px;
-      border: 1px solid var(--border-light);
-    }
-
-    .field-hint {
-      font-size: 11px;
-      color: var(--text-tertiary);
-      margin-top: 3px;
-      margin-bottom: 8px;
-    }
-
-    .checkbox-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-    }
-
-    .checkbox-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      cursor: pointer;
-      padding: 2px 0;
-    }
-
-    .checkbox-item input[type="checkbox"] {
-      accent-color: var(--primary-color);
-      width: 15px;
-      height: 15px;
-    }
-
-    .summary-info {
-      font-size: 13px;
-      color: var(--text-secondary);
-      margin-bottom: 12px;
-      line-height: 1.6;
-      padding: 10px 12px;
-      background: var(--bg-color);
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-light);
-    }
-
-    .summary-info strong {
-      color: var(--text-primary);
-    }
-
-    .fetch-logs {
-      max-height: 200px;
-      overflow-y: auto;
-      background: var(--bg-color);
-      border-radius: var(--radius-sm);
-      padding: 10px;
-      margin-top: 10px;
-      font-size: 12px;
-      font-family: "SF Mono", "Cascadia Code", Consolas, monospace;
-      border: 1px solid var(--border-light);
-    }
-
-    .fetch-log-item {
-      padding: 3px 0;
-      color: var(--text-secondary);
-      word-break: break-all;
-    }
-
-    .fetch-log-item.success {
-      color: var(--success-color);
-    }
-
-    .fetch-log-item.error {
-      color: var(--danger-color);
-    }
-
-    .result-summary {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-      flex-wrap: wrap;
-    }
-
-    .result-stat {
-      flex: 1;
-      min-width: 70px;
-      text-align: center;
-      background: var(--bg-color);
-      border-radius: var(--radius-sm);
-      padding: 10px 4px;
-      border: 1px solid var(--border-light);
-    }
-
-    .result-stat .stat-num {
-      font-size: 22px;
-      font-weight: 700;
-    }
-
-    .result-stat .stat-label {
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    .result-stat.success .stat-num { color: var(--success-color); }
-    .result-stat.error .stat-num   { color: var(--danger-color); }
-    .result-stat.primary .stat-num { color: var(--primary-color); }
-
-    /* ===== User mini bar ===== */
-    .user-mini-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 14px;
-      background: var(--card-bg);
-      border-radius: var(--radius-md);
-      margin-top: 12px;
-      font-size: 12px;
-      color: var(--text-secondary);
-      border: 1px solid var(--border-light);
-    }
-
-    .user-mini-bar .user-name {
-      font-weight: 500;
-      color: var(--text-primary);
-    }
-
-    /* ===== VIP tab switch ===== */
-    .tab-switch-group {
-      display: flex;
-      gap: 0;
-      margin-bottom: 14px;
-      background: var(--card-bg);
-      border-radius: var(--radius-sm);
-      padding: 3px;
-      border: 1px solid var(--border-light);
-    }
-
-    .tab-switch-group .btn-outline-custom {
-      border: none;
-      border-radius: 4px;
-      font-size: 13px;
-      font-weight: 500;
-      padding: 7px 0;
-      color: var(--text-secondary);
-    }
-
-    .tab-switch-group .btn-outline-custom.active {
-      background: var(--primary-color);
-      color: #fff;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .tab-switch-group .btn-outline-custom:hover:not(.active) {
-      background: var(--border-light);
-      color: var(--text-primary);
-    }
-
-    /* ===== Settings items ===== */
-    .setting-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .setting-item .setting-label {
-      font-weight: 500;
-      font-size: 14px;
-    }
-
-    .setting-item .setting-desc {
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-  </style>
-  <script type="module" crossorigin src="./assets/main-Dplsi3ed.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/main-CfkJyshZ.css">
+  <title>国内外物流快递查询</title>
+  <script type="module" crossorigin src="./assets/main-Cc0imb7D.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-VLQfqGWh.css">
 </head>
 <body>
   <div class="app-container">
-    <!-- Toast container -->
+    <!-- Toast -->
     <div class="toast-container" id="toastContainer"></div>
 
-    <!-- Navigation tabs -->
-    <div class="nav-tabs-custom">
-      <div class="nav-tab active" data-tab="dashboard">
-        <span class="tab-icon">&#127968;</span>
-        <span>首页</span>
-      </div>
-      <div class="nav-tab" data-tab="binding">
-        <span class="tab-icon">&#128278;</span>
-        <span>自动推送</span>
-        <span class="badge-vip" style="font-size:9px; padding:1px 5px; margin-left:2px; vertical-align:top;">VIP</span>
-      </div>
-      <div class="nav-tab" data-tab="vip">
-        <span class="tab-icon">&#11088;</span>
-        <span>VIP</span>
-      </div>
-      <div class="nav-tab" data-tab="settings">
-        <span class="tab-icon">&#9881;</span>
+    <!-- Navigation -->
+    <nav class="tabbar" role="tablist" aria-label="主导航">
+      <button class="nav-tab active" data-tab="dashboard" role="tab" aria-selected="true">
+        <span class="tab-icon">
+          <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35"/><circle cx="10.5" cy="10.5" r="6.5"/></svg>
+        </span>
+        <span>查询</span>
+      </button>
+      <button class="nav-tab" data-tab="binding" role="tab" aria-selected="false">
+        <span class="tab-icon">
+          <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l2-2a5 5 0 0 0-7.07-7.07l-1.15 1.15"/><path d="M14 11a5 5 0 0 0-7.54-.54l-2 2a5 5 0 0 0 7.07 7.07l1.15-1.15"/></svg>
+        </span>
+        <span>自动更新</span>
+        <span class="tab-badge">VIP</span>
+      </button>
+      <button class="nav-tab" data-tab="vip" role="tab" aria-selected="false">
+        <span class="tab-icon">
+          <svg viewBox="0 0 24 24"><path d="m12 3 2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.81l-5.8 3.05 1.11-6.46-4.7-4.58 6.49-.94L12 3Z"/></svg>
+        </span>
+        <span>升级</span>
+      </button>
+      <button class="nav-tab" data-tab="settings" role="tab" aria-selected="false">
+        <span class="tab-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.14.36.43.65.79.79H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        </span>
         <span>设置</span>
+      </button>
+
+      <div class="nav-user" id="navUser" style="display:none;">
+        <span class="nav-user-line">
+          <span class="nav-user-name" id="navUserName">-</span>
+          <span class="user-vip-mark user-vip-mark-sm is-free" id="navUserVipMark" title="普通用户">V</span>
+        </span>
+        <span class="nav-user-id" id="navUserId">-</span>
       </div>
-    </div>
+    </nav>
 
-    <!-- Dashboard Page — one-step logistics workflow -->
-    <div class="page-section active" id="page-dashboard">
-      <div id="loginPrompt">
-        <div class="empty-state">
-          <div class="empty-icon">&#128230;</div>
-          <p>欢迎使用物流追踪插件</p>
-          <p style="font-size:12px; margin-top:8px;">正在自动登录...</p>
-        </div>
-      </div>
-
-      <div id="dashboardContent" style="display:none;">
-
-        <!-- Mini user bar -->
-        <div class="user-mini-bar" style="flex-wrap:wrap;">
-          <span style="display:flex; align-items:center; gap:6px;">
-            <span class="user-name" id="miniUserName">-</span>
-            <span class="vip-tooltip">
-              <span id="miniBadge" class="badge-free">普通</span>
-              <div class="vip-tooltip-content" id="vipTooltipContent"></div>
-            </span>
-          </span>
-          <span style="display:flex; align-items:center; gap:10px;">
-            <span id="miniVipExpiry" style="display:none; font-size:11px; color:#f5a623;">有效期至 <span id="miniVipExpiryDate">--</span></span>
-            <span id="miniCreditsWrap" style="cursor:pointer;" title="点击购买查询次数&#10;同一单号多次查询仅消耗1次额度">剩余 <strong id="miniCredits">0</strong> 次</span>
-          </span>
-        </div>
-
-        <!-- Step 1: select columns -->
-        <div class="workflow-card">
-          <div class="workflow-card-header">
-            <span class="workflow-step-badge">1</span>
-            <span class="workflow-card-title">选择数据列</span>
+    <main class="app-main">
+      <!-- ==================== Dashboard ==================== -->
+      <section class="page-section active" id="page-dashboard">
+        <div id="loginPrompt">
+          <div class="login-skeleton">
+            <div class="skeleton skeleton-line w40"></div>
+            <div class="skeleton skeleton-line w80"></div>
+            <div class="skeleton skeleton-line w60"></div>
           </div>
-
-          <div class="form-group">
-            <label class="form-label-custom">物流单号列 <span style="color:var(--danger-color);">*</span></label>
-            <select class="form-input" id="colTrackingNumber">
-              <option value="">-- 请选择 --</option>
-            </select>
-            <div class="field-hint">存放快递单号/运单号的列</div>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label-custom">物流承运商列 <span class="optional-tag">可选</span></label>
-            <select class="form-input" id="colCarrier">
-              <option value="">-- 不选择 --</option>
-            </select>
-            <div class="field-hint">存放快递公司名称的列（可自动识别承运商）</div>
-          </div>
-
-          <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label-custom">手机号列 <span class="optional-tag">可选</span></label>
-            <select class="form-input" id="colPhone">
-              <option value="">-- 不选择 --</option>
-            </select>
-            <div class="field-hint">部分承运商（如顺丰）需要手机号查询</div>
+          <div class="empty-state" style="padding-top:6px;">
+            <div class="empty-icon">&#128230;</div>
+            <div class="empty-title">正在准备工作台</div>
+            <div class="empty-desc">正在自动登录并读取当前表格…</div>
           </div>
         </div>
 
-        <!-- Step 2: output options -->
-        <div class="workflow-card">
-          <div class="workflow-card-header">
-            <span class="workflow-step-badge">2</span>
-            <span class="workflow-card-title">输出选项</span>
-          </div>
+        <div id="dashboardContent" style="display:none;">
+          <!-- Profile -->
+          <section class="profile-card">
+            <div class="profile-main">
+              <div class="avatar" id="userAvatar">物</div>
+              <div class="profile-info">
+                <div class="profile-name">
+                  <span class="profile-name-text" id="miniUserName">-</span>
+                  <span class="user-vip-mark is-free" id="userVipMark" title="普通用户">V</span>
+                </div>
+                <div class="profile-meta">
+                  <span class="vip-tooltip">
+                    <span id="miniBadge" class="badge-free">普通</span>
+                    <div class="vip-tooltip-content" id="vipTooltipContent"></div>
+                  </span>
+                  <span id="miniVipExpiry" class="vip-expiry" style="display:none;">有效期至 <span id="miniVipExpiryDate">--</span></span>
+                </div>
+              </div>
+            </div>
+            <button class="credits-chip credits-chip-below" id="miniCreditsWrap" type="button" title="查看额度明细">
+              剩余 <strong id="miniCredits">0</strong> 个运单号 <span class="credits-detail-hint">明细</span>
+            </button>
+          </section>
 
-          <div style="background:var(--bg-color); border-radius:var(--radius-sm); padding:2px 0;">
-            <label style="display:flex; align-items:center; padding:8px 10px; cursor:pointer;">
-              <input type="checkbox" id="optStatus" checked style="margin-right:8px;">
+          <!-- Step 1 -->
+          <section class="step-card">
+            <div class="step-head">
+              <span class="step-index">1</span>
               <div>
-                <div style="font-size:13px; font-weight:500;">物流状态</div>
-                <div style="font-size:11px; color:var(--text-secondary);">如：已签收、运输中、派送中</div>
+                <h2 class="step-title">选择数据列</h2>
+                <p class="step-sub">指定运单号列，以及识别物流公司的列</p>
               </div>
-            </label>
-            <label style="display:flex; align-items:center; padding:8px 10px; cursor:pointer; border-top:1px solid var(--border-light);">
-              <input type="checkbox" id="optLatestInfo" checked style="margin-right:8px;">
-              <div>
-                <div style="font-size:13px; font-weight:500;">最新物流信息</div>
-                <div style="font-size:11px; color:var(--text-secondary);">最新一条物流动态描述</div>
-              </div>
-            </label>
-            <label style="display:flex; align-items:center; padding:8px 10px; cursor:pointer; border-top:1px solid var(--border-light);">
-              <input type="checkbox" id="optAllEvents" checked style="margin-right:8px;">
-              <div>
-                <div style="font-size:13px; font-weight:500;">物流轨迹</div>
-                <div style="font-size:11px; color:var(--text-secondary);">完整物流轨迹，每行一条</div>
-              </div>
-            </label>
-            <label style="display:flex; align-items:center; padding:8px 10px; cursor:pointer; border-top:1px solid var(--border-light);">
-              <input type="checkbox" id="optDays" style="margin-right:8px;">
-              <div>
-                <div style="font-size:13px; font-weight:500;">运输天数</div>
-                <div style="font-size:11px; color:var(--text-secondary);">从发货到当前的运输天数</div>
-              </div>
-            </label>
-            <label style="display:flex; align-items:center; padding:8px 10px; cursor:pointer; border-top:1px solid var(--border-light);">
-              <input type="checkbox" id="optQueryTime" checked style="margin-right:8px;">
-              <div>
-                <div style="font-size:13px; font-weight:500;">查询时间</div>
-                <div style="font-size:11px; color:var(--text-secondary);">本次查询的时间</div>
-              </div>
-            </label>
-          </div>
-        </div>
+            </div>
 
-        <!-- Step 3: execute -->
-        <div class="workflow-card">
-          <div class="workflow-card-header">
-            <span class="workflow-step-badge">3</span>
-            <span class="workflow-card-title">获取物流信息</span>
-          </div>
+            <div class="field">
+              <label class="field-label" for="colTrackingNumber">物流单号列 <span class="req">必填</span></label>
+              <select class="input" id="colTrackingNumber">
+                <option value="">-- 请选择 --</option>
+              </select>
+              <p class="hint">存放快递单号 / 运单号的列</p>
+            </div>
 
-          <div class="form-group">
-            <label class="form-label-custom">获取数据</label>
-            <div class="checkbox-group" style="flex-direction:row;gap:16px;">
-              <label class="checkbox-item">
-                <input type="radio" name="dataSource" value="all" id="dataSourceAll" checked>
-                <span>全部记录</span>
+            <div class="field">
+              <div class="field-label-row">
+                <label class="field-label" for="colCarrier">物流公司列 <span class="req">必填</span></label>
+                <a class="field-help-link"
+                   href="https://logistics.ainecun.com/help/carriers"
+                   target="_blank" rel="noopener noreferrer"
+                   title="查看支持的物流公司" aria-label="查看支持的物流公司">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 11v5"/>
+                    <path d="M12 8h.01"/>
+                  </svg>
+                </a>
+              </div>
+              <select class="input" id="colCarrier">
+                <option value="">-- 请选择 --</option>
+              </select>
+              <p class="hint">存放物流公司名称的列，用于匹配查询通道</p>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="colPhone">手机号列 <span class="optional-tag">可选</span></label>
+              <select class="input" id="colPhone">
+                <option value="">-- 不选择 --</option>
+              </select>
+              <p class="hint">顺丰等物流公司需要收件人手机号后四位</p>
+            </div>
+            <p class="hint">提示：同一列只能用于一个角色；已被占用的列会标注「已被…使用」并置灰</p>
+          </section>
+
+          <!-- Step 2 -->
+          <section class="step-card">
+            <div class="step-head">
+              <span class="step-index">2</span>
+              <div class="step-head-main">
+                <h2 class="step-title">选择输出内容</h2>
+                <p class="step-sub">勾选需要写回表格的字段，至少选择一项</p>
+              </div>
+              <div class="step-tools">
+                <button class="link-btn" id="selectAllOutputs" type="button">全选</button>
+                <span class="step-tools-sep">/</span>
+                <button class="link-btn" id="clearOutputs" type="button">清空</button>
+              </div>
+            </div>
+
+            <div class="choice-grid">
+              <label class="choice-card checked">
+                <input type="checkbox" id="optStatus" checked>
+                <span class="choice-check"></span>
+                <span class="choice-text">
+                  <strong>物流状态</strong>
+                  <small>已签收 / 运输中 / 派送中</small>
+                </span>
               </label>
-              <label class="checkbox-item">
-                <input type="radio" name="dataSource" value="selected" id="dataSourceSelected">
-                <span>勾选记录</span>
+
+              <label class="choice-card checked">
+                <input type="checkbox" id="optLatestInfo" checked>
+                <span class="choice-check"></span>
+                <span class="choice-text">
+                  <strong>最新物流信息</strong>
+                  <small>最新一条物流动态</small>
+                </span>
+              </label>
+
+              <label class="choice-card checked">
+                <input type="checkbox" id="optAllEvents" checked>
+                <span class="choice-check"></span>
+                <span class="choice-text">
+                  <strong>物流轨迹</strong>
+                  <small>完整轨迹，每行一条</small>
+                </span>
+              </label>
+
+              <label class="choice-card">
+                <input type="checkbox" id="optDays">
+                <span class="choice-check"></span>
+                <span class="choice-text">
+                  <strong>运输天数</strong>
+                  <small>从发货到当前的运输天数</small>
+                </span>
+              </label>
+
+              <label class="choice-card checked">
+                <input type="checkbox" id="optQueryTime" checked>
+                <span class="choice-check"></span>
+                <span class="choice-text">
+                  <strong>查询时间</strong>
+                  <small>本次查询的时间</small>
+                </span>
               </label>
             </div>
-            <div class="field-hint" id="dataSourceHint">获取当前视图中的所有记录</div>
+          </section>
+
+          <!-- Step 3 -->
+          <section class="step-card">
+            <div class="step-head">
+              <span class="step-index">3</span>
+              <div>
+                <h2 class="step-title">开始查询</h2>
+                <p class="step-sub">选择查询范围，结果会写回当前表格</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label">查询范围</label>
+              <div class="segmented" role="radiogroup" aria-label="查询范围">
+                <label class="segment checked">
+                  <input type="radio" name="dataSource" value="all" id="dataSourceAll" checked>
+                  <span>全部记录</span>
+                </label>
+                <label class="segment">
+                  <input type="radio" name="dataSource" value="selected" id="dataSourceSelected">
+                  <span>仅勾选记录</span>
+                </label>
+              </div>
+              <p class="hint" id="dataSourceHint">获取当前视图中的所有记录</p>
+            </div>
+
+            <div class="mapping-summary" id="summaryInfo">
+              请先选择物流单号列
+            </div>
+
+            <div class="primary-action">
+              <button class="btn btn-primary btn-block" id="fetchLogisticsBtn" disabled>
+                获取物流信息
+              </button>
+              <p class="action-hint">同一物流公司的同一单号，90 天内只消耗 1 次额度</p>
+            </div>
+
+            <div class="run-panel" id="fetchProgressWrap" style="display:none;">
+              <div class="run-status">
+                <span class="run-status-left">
+                  <span class="loading-spinner"></span>
+                  <span id="fetchStatusText">正在查询物流信息</span>
+                </span>
+                <span class="run-percent" id="fetchProgressText">0%</span>
+              </div>
+              <div class="progress">
+                <div class="progress-fill" id="fetchProgressBar" style="width:0%"></div>
+              </div>
+
+              <div class="fetch-logs" id="fetchLogs" style="display:none;"></div>
+
+              <div class="result-summary" id="resultSummary" style="display:none;">
+                <div class="result-stat primary">
+                  <div class="stat-num" id="statTotal">0</div>
+                  <div class="stat-label">总计</div>
+                </div>
+                <div class="result-stat success">
+                  <div class="stat-num" id="statSuccess">0</div>
+                  <div class="stat-label">查询成功</div>
+                </div>
+                <div class="result-stat success">
+                  <div class="stat-num" id="statWritten">0</div>
+                  <div class="stat-label">写入成功</div>
+                </div>
+                <div class="result-stat error">
+                  <div class="stat-num" id="statFailed">0</div>
+                  <div class="stat-label">失败</div>
+                </div>
+              </div>
+
+              <button class="btn btn-ghost btn-sm result-detail-btn" id="viewResultDetailBtn" type="button" style="display:none;">
+                查看查询明细
+              </button>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ==================== Bindings ==================== -->
+      <section class="page-section" id="page-binding">
+        <div class="page-head">
+          <div>
+            <h2 class="page-title">自动更新</h2>
+            <p class="page-sub">物流更新后自动回填到表格，VIP 专属能力</p>
+            <p class="page-note">同一物流公司的同一单号，90 天内只消耗 1 次查询额度</p>
           </div>
+          <button class="btn btn-primary btn-sm" id="addBindingBtn" type="button">+ 新增</button>
+        </div>
 
-          <div class="summary-info" id="summaryInfo">
-            请先选择物流单号列
+        <div class="binding-list" id="bindingList">
+          <div class="empty-state">
+            <div class="empty-icon">&#128279;</div>
+            <div class="empty-title">还没有表格绑定</div>
+            <div class="empty-desc">添加绑定后，物流状态更新会自动回填到当前表格</div>
           </div>
+        </div>
+      </section>
 
-          <button class="btn-primary-custom" id="fetchLogisticsBtn" disabled>
-            获取物流信息
-          </button>
-
-          <div class="progress-bar-custom" id="fetchProgressWrap" style="display:none;">
-            <div class="progress-fill" id="fetchProgressBar" style="width:0%"></div>
-          </div>
-
-          <div class="fetch-logs" id="fetchLogs" style="display:none;"></div>
-
-          <div class="result-summary" id="resultSummary" style="display:none;">
-            <div class="result-stat primary">
-              <div class="stat-num" id="statTotal">0</div>
-              <div class="stat-label">总计</div>
-            </div>
-            <div class="result-stat success">
-              <div class="stat-num" id="statSuccess">0</div>
-              <div class="stat-label">查询成功</div>
-            </div>
-            <div class="result-stat success">
-              <div class="stat-num" id="statWritten">0</div>
-              <div class="stat-label">写入成功</div>
-            </div>
-            <div class="result-stat error">
-              <div class="stat-num" id="statFailed">0</div>
-              <div class="stat-label">失败</div>
-            </div>
+      <!-- ==================== VIP ==================== -->
+      <section class="page-section" id="page-vip">
+        <div class="page-head">
+          <div>
+            <h2 class="page-title">购买服务</h2>
+            <p class="page-sub">按需购买运单号额度，或升级 VIP 解锁自动更新</p>
           </div>
         </div>
 
-
-      </div>
-    </div>
-
-    <!-- Binding Page -->
-    <div class="page-section" id="page-binding">
-      <div class="section-header">
-        <span class="section-title">表格绑定管理</span>
-        <span class="section-action" id="addBindingBtn">+ 新增绑定</span>
-      </div>
-
-      <div id="bindingList">
-        <div class="empty-state">
-          <div class="empty-icon">&#128278;</div>
-          <p>暂无表格绑定</p>
-          <p style="font-size:12px;">点击上方"新增绑定"开始配置</p>
+        <div class="tab-switch-group">
+          <button class="btn-outline-custom active" id="tabCreditsPkg" type="button">运单号包</button>
+          <button class="btn-outline-custom" id="tabVipPkg" type="button">VIP 会员</button>
         </div>
-      </div>
-    </div>
+        <div class="quota-hint">同一物流公司的同一单号，90 天内只消耗 1 次额度</div>
+        <div id="vipCurrentStatus" class="vip-current-status" style="display:none;"></div>
 
-    <!-- VIP Page -->
-    <div class="page-section" id="page-vip">
-      <div class="section-header">
-        <span class="section-title">购买服务</span>
-      </div>
-
-      <!-- Tab switch -->
-      <div class="tab-switch-group">
-        <button class="btn-outline-custom active" id="tabCreditsPkg">查询次数</button>
-        <button class="btn-outline-custom" id="tabVipPkg">VIP会员</button>
-      </div>
-      <div style="font-size:11px; color:var(--text-tertiary); margin:-8px 0 12px; padding-left:2px;">同一单号多次查询仅消耗1次额度</div>
-
-      <!-- VIP 权益对比表 -->
-      <div id="vipBenefitsSection" style="margin-bottom:14px;">
-        <div id="vipStatusHint" style="font-size:13px; color:var(--text-secondary); margin-bottom:10px;"></div>
-        <div style="background:var(--card-bg); border-radius:var(--radius-md); border:1px solid var(--border-light); overflow:hidden;">
-          <table style="width:100%; border-collapse:collapse; font-size:12px;">
+        <div id="vipBenefitsSection" class="benefits-card">
+          <div id="vipStatusHint" style="padding:12px 12px 0; font-size:12px; color:var(--text-secondary);"></div>
+          <table class="benefits-table">
             <thead>
-              <tr style="border-bottom:1px solid var(--border-light);">
-                <th style="padding:10px 12px; text-align:left; font-weight:600; color:var(--text-secondary);">功能</th>
-                <th style="padding:10px 8px; text-align:center; font-weight:500; color:var(--text-tertiary);">普通用户</th>
-                <th style="padding:10px 8px; text-align:center; font-weight:600; color:#f5a623; background:rgba(245,166,35,0.06);">VIP</th>
+              <tr>
+                <th>功能</th>
+                <th>普通用户</th>
+                <th class="vip-col">VIP</th>
               </tr>
             </thead>
             <tbody>
-              <tr style="border-bottom:1px solid var(--border-light);">
-                <td style="padding:8px 12px; color:var(--text-primary);">手动查询</td>
-                <td style="padding:8px; text-align:center; color:var(--success-color);">&#10003;</td>
-                <td style="padding:8px; text-align:center; color:var(--success-color); background:rgba(245,166,35,0.06);">&#10003;</td>
-              </tr>
-              <tr style="border-bottom:1px solid var(--border-light);">
-                <td style="padding:8px 12px; color:var(--text-primary);">批量写入</td>
-                <td style="padding:8px; text-align:center; color:var(--success-color);">&#10003;</td>
-                <td style="padding:8px; text-align:center; color:var(--success-color); background:rgba(245,166,35,0.06);">&#10003;</td>
-              </tr>
-              <tr style="border-bottom:1px solid var(--border-light);">
-                <td style="padding:8px 12px; color:var(--text-primary);">自动推送</td>
-                <td style="padding:8px; text-align:center; color:var(--text-tertiary);">&#10007;</td>
-                <td style="padding:8px; text-align:center; color:var(--success-color); background:rgba(245,166,35,0.06);">&#10003;</td>
-              </tr>
-              <tr style="border-bottom:1px solid var(--border-light);">
-                <td style="padding:8px 12px; color:var(--text-primary);">定时扫描</td>
-                <td style="padding:8px; text-align:center; color:var(--text-tertiary);">&#10007;</td>
-                <td style="padding:8px; text-align:center; color:var(--success-color); background:rgba(245,166,35,0.06);">&#10003;</td>
-              </tr>
-              <tr style="border-bottom:1px solid var(--border-light);">
-                <td style="padding:8px 12px; color:var(--text-primary);">Webhook实时推送</td>
-                <td style="padding:8px; text-align:center; color:var(--text-tertiary);">&#10007;</td>
-                <td style="padding:8px; text-align:center; color:var(--success-color); background:rgba(245,166,35,0.06);">&#10003;</td>
-              </tr>
-              <tr>
-                <td style="padding:8px 12px; color:var(--text-primary);">查询包折扣</td>
-                <td style="padding:8px; text-align:center; color:var(--text-tertiary);">&#10007;</td>
-                <td style="padding:8px; text-align:center; color:#f5a623; font-weight:600; background:rgba(245,166,35,0.06);">&#10003; 8折</td>
-              </tr>
+              <tr><td>手动查询</td><td class="yes">&#10003;</td><td class="vip-col">&#10003;</td></tr>
+              <tr><td>批量写入</td><td class="yes">&#10003;</td><td class="vip-col">&#10003;</td></tr>
+              <tr><td>自动更新</td><td class="no">&#10007;</td><td class="vip-col">&#10003;</td></tr>
+              <tr><td>定时扫描</td><td class="no">&#10007;</td><td class="vip-col">&#10003;</td></tr>
+              <tr><td>Webhook 实时推送</td><td class="no">&#10007;</td><td class="vip-col">&#10003;</td></tr>
+              <tr><td>查询包折扣</td><td class="no">&#10007;</td><td class="vip-col">&#10003; 8折</td></tr>
             </tbody>
           </table>
         </div>
-      </div>
 
-      <div id="packagesList">
-        <div class="empty-state">
-          <div class="loading-spinner"></div>
-          <p style="margin-top:8px;">加载套餐...</p>
+        <div class="packages-list" id="packagesList">
+          <div class="empty-state">
+            <div class="loading-spinner"></div>
+            <div class="empty-desc" style="margin-top:8px;">加载套餐…</div>
+          </div>
         </div>
-      </div>
 
-      <!-- Order status -->
-      <div style="margin-top:16px;">
-        <div class="section-header">
-          <span class="section-title" style="font-size:13px;">订单状态</span>
+        <div class="settings-group" style="margin-top:18px; margin-bottom:0;">
+          <div class="group-title">订单状态</div>
+          <div class="order-status" id="orderStatus">暂无进行中的订单</div>
         </div>
-        <div id="orderStatus" style="font-size:13px; color:var(--text-secondary);"></div>
-      </div>
-    </div>
+      </section>
 
-    <!-- Settings Page -->
-    <div class="page-section" id="page-settings">
-      <div class="section-header">
-        <span class="section-title">设置</span>
-      </div>
-
-      <!-- Auto push toggle -->
-      <div class="info-card">
-        <div class="setting-item">
+      <!-- ==================== Settings ==================== -->
+      <section class="page-section" id="page-settings">
+        <div class="page-head">
           <div>
-            <div class="setting-label">自动推送</div>
-            <div class="setting-desc">物流更新自动回填表格</div>
+            <h2 class="page-title">设置</h2>
+            <p class="page-sub">推送、外观与账户信息</p>
           </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="autoPushToggle">
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-      </div>
-
-      <!-- Theme -->
-      <div class="info-card">
-        <div class="setting-item">
-          <div>
-            <div class="setting-label">跟随飞书主题</div>
-            <div class="setting-desc">自动适配浅色/深色模式</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="themeToggle" checked>
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-      </div>
-
-      <!-- About -->
-      <div class="info-card" style="margin-top:16px;">
-        <div class="status-row">
-          <span class="status-label">版本</span>
-          <span class="status-value">1.0.0</span>
-        </div>
-        <div class="status-row">
-          <span class="status-label">服务状态</span>
-          <span class="status-value" id="serviceStatus" style="color:var(--success-color);">正常</span>
-        </div>
-      </div>
-
-      <!-- Logout -->
-      <div style="margin-top:16px;">
-        <button class="btn-outline-custom btn-danger" id="logoutBtn">退出登录</button>
-      </div>
-    </div>
-
-    <!-- Modals -->
-    <!-- Binding Modal -->
-    <div class="modal-overlay" id="bindingModal">
-      <div class="modal-content">
-        <div class="modal-title" id="bindingModalTitle">新增表格绑定</div>
-
-        <!-- Step 1: Token input -->
-        <div id="bindingStep1">
-          <div style="margin-bottom:12px;">
-            <button class="btn-outline-custom btn-sm-custom" id="showTokenTutorial" style="font-size:12px;">
-              如何获取授权码？
-            </button>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label-custom">Personal Base Token <span style="color:var(--danger-color);">*</span></label>
-            <input type="password" class="form-input" id="tokenInput" placeholder="粘贴你的授权码">
-          </div>
-
-          <button class="btn-primary-custom" id="verifyTokenBtn" style="margin-bottom:8px;">
-            验证授权码
-          </button>
         </div>
 
-        <!-- Step 2: Field mapping -->
-        <div id="bindingStep2" style="display:none;">
-          <!-- 表格信息 -->
-          <div style="background:var(--card-bg); border-radius:var(--radius-md); padding:12px; margin-bottom:12px; border:1px solid var(--border-light);">
-            <div style="font-size:11px; color:var(--text-tertiary); margin-bottom:6px; font-weight:500; letter-spacing:0.5px;">表格信息</div>
-            <input type="text" class="form-input" id="bindingTableName" readonly style="background:var(--bg-color); font-size:13px;">
-          </div>
-
-          <!-- 输入列映射 -->
-          <div style="background:var(--card-bg); border-radius:var(--radius-md); padding:12px; margin-bottom:12px; border:1px solid var(--border-light);">
-            <div style="font-size:11px; color:var(--text-tertiary); margin-bottom:8px; font-weight:500; letter-spacing:0.5px;">输入列映射</div>
-            <div class="form-group">
-              <select class="form-input" id="fieldTrackingNumber" style="font-size:13px;"></select>
-              <div style="font-size:11px; color:var(--text-secondary); margin-top:4px;">运单号所在的列 <span style="color:var(--danger-color);">*</span></div>
-            </div>
-            <div class="form-group" style="margin-bottom:0;">
-              <select class="form-input" id="fieldCarrier" style="font-size:13px;">
-                <option value="">-- 不选择 --</option>
-              </select>
-              <div style="font-size:11px; color:var(--text-secondary); margin-top:4px;">快递公司列 <span style="color:var(--text-tertiary);">（可选，用于识别承运商）</span></div>
-            </div>
-          </div>
-
-          <!-- 输出列 -->
-          <div style="background:var(--card-bg); border-radius:var(--radius-md); padding:12px; margin-bottom:12px; border:1px solid var(--border-light);">
-            <div style="font-size:11px; color:var(--text-tertiary); margin-bottom:10px; font-weight:500; letter-spacing:0.5px;">输出列 <span style="font-weight:400;">（勾选即自动创建并写入）</span></div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px 16px;">
-              <label style="display:flex; align-items:center; padding:6px 0; cursor:pointer; font-size:13px;">
-                <input type="checkbox" id="chkStatus" checked style="margin-right:6px; width:15px; height:15px; accent-color:var(--primary-color);">
-                物流状态
-              </label>
-              <label style="display:flex; align-items:center; padding:6px 0; cursor:pointer; font-size:13px;">
-                <input type="checkbox" id="chkLatestInfo" checked style="margin-right:6px; width:15px; height:15px; accent-color:var(--primary-color);">
-                最新物流信息
-              </label>
-              <label style="display:flex; align-items:center; padding:6px 0; cursor:pointer; font-size:13px;">
-                <input type="checkbox" id="chkAllEvents" checked style="margin-right:6px; width:15px; height:15px; accent-color:var(--primary-color);">
-                物流轨迹
-              </label>
-              <label style="display:flex; align-items:center; padding:6px 0; cursor:pointer; font-size:13px;">
-                <input type="checkbox" id="chkDays" style="margin-right:6px; width:15px; height:15px; accent-color:var(--primary-color);">
-                运输天数
-              </label>
-              <label style="display:flex; align-items:center; padding:6px 0; cursor:pointer; font-size:13px; grid-column:1 / -1;">
-                <input type="checkbox" id="chkQueryTime" checked style="margin-right:6px; width:15px; height:15px; accent-color:var(--primary-color);">
-                查询时间
-              </label>
-            </div>
-          </div>
-
-          <!-- 自动推送设置 -->
-          <div id="autoPushCard" style="background:var(--card-bg); border-radius:var(--radius-md); padding:12px; margin-bottom:14px; border:1px solid var(--border-light);">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div class="settings-group">
+          <div class="group-title">推送设置</div>
+          <div class="info-card">
+            <div class="setting-item">
               <div>
-                <div style="font-size:13px; font-weight:500; color:var(--text-primary); display:flex; align-items:center; gap:6px;">
-                  自动推送
-                  <span class="badge-vip" style="font-size:10px; padding:1px 6px;">VIP</span>
-                </div>
-                <div id="autoPushHint" style="font-size:11px; color:var(--text-secondary); margin-top:2px;">物流更新自动回填到表格</div>
+                <div class="setting-label">自动更新</div>
+                <div class="setting-desc">在「自动更新」页按表格单独开启或关闭</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="goToBindingsBtn" type="button">去管理</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="group-title">外观</div>
+          <div class="info-card">
+            <div class="setting-item">
+              <div>
+                <div class="setting-label">跟随飞书主题</div>
+                <div class="setting-desc">自动适配浅色 / 深色模式</div>
               </div>
               <label class="toggle-switch">
-                <input type="checkbox" id="autoPushEnabled">
+                <input type="checkbox" id="themeToggle" checked>
                 <span class="toggle-slider"></span>
               </label>
             </div>
           </div>
+        </div>
 
-          <!-- 操作按钮 -->
-          <div style="display:flex; gap:8px; margin-bottom:12px;">
-            <button class="btn-outline-custom" id="bindingBackBtn" style="flex:1; font-size:13px;">返回</button>
-            <button class="btn-primary-custom" id="saveBindingBtn" style="flex:1; font-size:13px;">保存绑定</button>
+        <div class="settings-group">
+          <div class="group-title">本地数据</div>
+          <div class="info-card">
+            <div class="setting-item">
+              <div>
+                <div class="setting-label">列选择记忆</div>
+                <div class="setting-desc">清除后下次打开会重新自动识别列</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="clearLocalCacheBtn" type="button">清除</button>
+            </div>
           </div>
         </div>
 
-        <div style="text-align:center;">
-          <button id="closeBindingModal" style="background:none; border:none; color:var(--text-tertiary); font-size:12px; cursor:pointer; padding:6px 12px;">取消</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Welcome Gift Modal -->
-    <div class="modal-overlay" id="welcomeGiftModal">
-      <div class="modal-content" style="text-align:center;">
-        <div style="font-size:48px; margin-bottom:8px;">&#127881;</div>
-        <div style="font-size:18px; font-weight:700; color:var(--text-primary); margin-bottom:6px;">恭喜你获得了7天VIP</div>
-        <div style="font-size:13px; color:var(--text-secondary); line-height:1.8; margin-bottom:6px;">
-          新用户专属福利已到账：<br>
-          <span style="color:#f5a623; font-weight:600;">VIP会员 x 7天</span><br>
-          <span style="color:var(--primary-color); font-weight:600;">查询次数 x 10次</span>
-        </div>
-        <div style="font-size:11px; color:var(--text-tertiary); margin-bottom:18px;">
-          VIP有效期至 <span id="giftVipExpiry">--</span>
-        </div>
-        <button class="btn-primary-custom" id="closeWelcomeGiftModal" style="max-width:200px; margin:0 auto;">开始使用</button>
-      </div>
-    </div>
-
-    <!-- Token Tutorial Modal -->
-    <div class="modal-overlay" id="tutorialModal">
-      <div class="modal-content">
-        <div class="modal-title">如何获取 Personal Base Token</div>
-
-        <div class="tutorial-step">
-          <div class="step-num">1</div>
-          <div class="step-content">点击右上角 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="vertical-align:middle;"><path d="M13.333 7H19.5v1.89c-.785.151-1.556.451-2.225.954-1.12.841-1.775 2.124-1.775 3.656s.655 2.815 1.775 3.656c.669.503 1.44.803 2.225.954V20h-15V7h4.833V5a2 2 0 0 1 4 0v2Zm2-2a4 4 0 1 0-8 0h-3.5C3.097 5 2.5 5.597 2.5 6.333v14.334c0 .736.597 1.333 1.333 1.333h16.334c.736 0 1.333-.597 1.333-1.333v-3.83c0-.346-.32-.604-.667-.604-1.84 0-3.333-.892-3.333-2.733 0-1.84 1.492-2.733 3.333-2.733.347 0 .667-.258.667-.605V6.333C21.5 5.597 20.903 5 20.167 5h-4.834Z" fill="currentColor"></path></svg> <b>插件</b> 图标</div>
-        </div>
-        <div class="tutorial-step">
-          <div class="step-num">2</div>
-          <div class="step-content">点击插件面板右下角 <b>"自定义插件"</b></div>
-        </div>
-        <div class="tutorial-step">
-          <div class="step-num">3</div>
-          <div class="step-content">点击 <b>"获取授权码"</b>，勾选 <b>"启用授权码"</b></div>
-        </div>
-        <div class="tutorial-step">
-          <div class="step-num">4</div>
-          <div class="step-content">复制生成的 Token，粘贴到授权码输入框</div>
+        <div class="settings-group">
+          <div class="group-title">帮助与交流</div>
+          <div class="info-card">
+            <div class="setting-item">
+              <div>
+                <div class="setting-label">加入交流群</div>
+                <div class="setting-desc">获取使用帮助、反馈问题和交流经验</div>
+              </div>
+              <a class="btn btn-secondary btn-sm"
+                 href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=ffbh53f2-4c7b-48b6-9622-e5f42212aec3"
+                 target="_blank" rel="noopener noreferrer">加入</a>
+            </div>
+          </div>
         </div>
 
-        <div style="background:var(--card-bg); padding:10px; border-radius:6px; margin:12px 0;">
-          <div style="font-size:12px; color:var(--warning-color); font-weight:500;">注意事项：</div>
-          <ul style="font-size:12px; color:var(--text-secondary); padding-left:16px; margin-top:4px;">
-            <li>Token 只显示一次，请妥善保管</li>
-            <li>Token 权限等于文档所有者</li>
-            <li>建议定期更新 Token</li>
-          </ul>
+        <div class="settings-group">
+          <div class="group-title">关于</div>
+          <div class="info-card">
+            <div class="status-row">
+              <span class="status-label">版本</span>
+              <span class="status-value">1.0.0</span>
+            </div>
+            <div class="status-row">
+              <span class="status-label">服务状态</span>
+              <span class="status-value" id="serviceStatus" style="color:var(--success);">正常</span>
+            </div>
+          </div>
         </div>
 
-        <button class="btn-primary-custom" id="closeTutorialModal">我知道了</button>
-      </div>
-    </div>
-
+        <button class="btn btn-danger btn-block" id="logoutBtn" type="button">退出登录</button>
+      </section>
+    </main>
   </div>
 
-  <!-- 意见反馈交流群 浮动按钮 -->
-  <a href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=b3bpf991-bb08-41b0-b352-425eaef6f5b2"
-     target="_blank"
-     style="position:fixed; bottom:16px; right:16px; z-index:400; display:flex; align-items:center; gap:4px;
-            background:var(--primary-color, #3370FF); color:#fff; font-size:12px; font-weight:500;
-            padding:6px 12px; border-radius:16px; text-decoration:none; box-shadow:0 2px 8px rgba(0,0,0,0.15);
-            transition:opacity 0.2s; opacity:0.85;"
-     onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.85'">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- ==================== Binding Modal ==================== -->
+  <div class="modal-overlay" id="bindingModal">
+    <div class="modal-content">
+      <button class="modal-close" data-close-modal="bindingModal" aria-label="关闭">&#215;</button>
+      <div class="modal-title" id="bindingModalTitle">新增表格绑定</div>
+
+      <div class="step-indicator" id="bindingStepIndicator">
+        <span class="step-dot active" data-step="1">1</span>
+        <span class="step-line"></span>
+        <span class="step-dot" data-step="2">2</span>
+        <span class="step-caption" id="bindingStepCaption">验证授权码</span>
+      </div>
+
+      <!-- Step 1 -->
+      <div id="bindingStep1">
+        <div style="margin-bottom:12px;">
+          <button class="btn btn-secondary btn-sm" id="showTokenTutorial" type="button">如何获取授权码？</button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label-custom">Personal Base Token <span class="req">必填</span></label>
+          <input type="password" class="form-input" id="tokenInput" placeholder="粘贴你的授权码">
+          <p class="hint">授权码只会用于访问当前多维表格</p>
+        </div>
+
+        <button class="btn btn-primary btn-block" id="verifyTokenBtn" type="button" style="margin-bottom:6px;">
+          验证授权码
+        </button>
+      </div>
+
+      <!-- Step 2 -->
+      <div id="bindingStep2" style="display:none;">
+        <div style="background:var(--surface-muted); border-radius:var(--radius-md); padding:11px; margin-bottom:12px; border:1px solid var(--border-soft);">
+          <div style="font-size:10.5px; color:var(--text-tertiary); margin-bottom:5px; font-weight:600; letter-spacing:0.04em;">表格信息</div>
+          <input type="text" class="form-input" id="bindingTableName" readonly style="background:var(--surface); font-size:12.5px;">
+        </div>
+
+        <div style="background:var(--surface-muted); border-radius:var(--radius-md); padding:11px; margin-bottom:12px; border:1px solid var(--border-soft);">
+          <div style="font-size:10.5px; color:var(--text-tertiary); margin-bottom:8px; font-weight:600; letter-spacing:0.04em;">输入列映射</div>
+          <div class="form-group">
+            <label class="form-label-custom">运单号列 <span class="req">必填</span></label>
+            <select class="form-input" id="fieldTrackingNumber" style="font-size:12.5px;"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label-custom">物流公司列 <span class="req">必填</span></label>
+            <select class="form-input" id="fieldCarrier" style="font-size:12.5px;">
+              <option value="">-- 请选择物流公司列 --</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label-custom">手机号后四位列 <span class="optional-tag">可选</span></label>
+            <select class="form-input" id="fieldPhone" style="font-size:12.5px;">
+              <option value="">-- 不选择 --</option>
+            </select>
+            <p class="hint" style="margin-top:4px;">顺丰等物流公司需要收件人手机号后四位</p>
+            <p class="hint" style="margin-top:2px;">同一列只能用于一个角色；已被占用的列会标注「已被…使用」并置灰</p>
+          </div>
+        </div>
+
+        <div style="background:var(--surface-muted); border-radius:var(--radius-md); padding:11px; margin-bottom:12px; border:1px solid var(--border-soft);">
+          <div style="font-size:10.5px; color:var(--text-tertiary); margin-bottom:9px; font-weight:600; letter-spacing:0.04em;">输出列 <span style="font-weight:400;">（勾选即自动创建并写入）</span></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px 14px;">
+            <label style="display:flex; align-items:center; padding:5px 0; cursor:pointer; font-size:12px;">
+              <input type="checkbox" id="chkStatus" checked style="margin-right:6px; width:15px; height:15px; accent-color:var(--primary);">
+              物流状态
+            </label>
+            <label style="display:flex; align-items:center; padding:5px 0; cursor:pointer; font-size:12px;">
+              <input type="checkbox" id="chkLatestInfo" checked style="margin-right:6px; width:15px; height:15px; accent-color:var(--primary);">
+              最新物流信息
+            </label>
+            <label style="display:flex; align-items:center; padding:5px 0; cursor:pointer; font-size:12px;">
+              <input type="checkbox" id="chkAllEvents" checked style="margin-right:6px; width:15px; height:15px; accent-color:var(--primary);">
+              物流轨迹
+            </label>
+            <label style="display:flex; align-items:center; padding:5px 0; cursor:pointer; font-size:12px;">
+              <input type="checkbox" id="chkDays" style="margin-right:6px; width:15px; height:15px; accent-color:var(--primary);">
+              运输天数
+            </label>
+            <label style="display:flex; align-items:center; padding:5px 0; cursor:pointer; font-size:12px; grid-column:1 / -1;">
+              <input type="checkbox" id="chkQueryTime" checked style="margin-right:6px; width:15px; height:15px; accent-color:var(--primary);">
+              查询时间
+            </label>
+          </div>
+        </div>
+
+        <div id="autoPushCard" style="background:var(--surface-muted); border-radius:var(--radius-md); padding:11px; margin-bottom:12px; border:1px solid var(--border-soft);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <div style="font-size:12.5px; font-weight:600; color:var(--text); display:flex; align-items:center; gap:6px;">
+                自动更新
+                <span class="badge-vip" style="font-size:9px; height:16px;">VIP</span>
+              </div>
+              <div id="autoPushHint" style="font-size:10.5px; color:var(--text-tertiary); margin-top:2px;">物流更新自动回填到表格；同一物流公司同一单号 90 天内只扣 1 次</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="autoPushEnabled">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-actions" style="margin-bottom:4px;">
+          <button class="btn btn-secondary" id="bindingBackBtn" type="button">返回</button>
+          <button class="btn btn-primary" id="saveBindingBtn" type="button">保存绑定</button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-ghost btn-sm" id="closeBindingModal" type="button">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Welcome Gift ==================== -->
+  <div class="modal-overlay" id="welcomeGiftModal">
+    <div class="modal-content" style="text-align:center;">
+      <button class="modal-close" data-close-modal="welcomeGiftModal" aria-label="关闭">&#215;</button>
+      <div style="font-size:44px; margin-bottom:8px;">&#127881;</div>
+      <div style="font-size:17px; font-weight:700; color:var(--text); margin-bottom:6px;">新用户福利到账</div>
+      <div style="font-size:12.5px; color:var(--text-secondary); line-height:1.8; margin-bottom:6px;">
+        恭喜获得 <span style="color:var(--warning); font-weight:600;">7 天 VIP</span><br>
+        以及 <span style="color:var(--primary); font-weight:600;">10 个运单号额度</span>
+      </div>
+      <div style="font-size:10.5px; color:var(--text-tertiary); margin-bottom:16px;">
+        VIP 有效期至 <span id="giftVipExpiry">--</span>
+      </div>
+      <button class="btn btn-primary btn-block" id="closeWelcomeGiftModal" type="button" style="max-width:200px; margin:0 auto;">开始使用</button>
+    </div>
+  </div>
+
+  <!-- ==================== Token Tutorial ==================== -->
+  <div class="modal-overlay" id="tutorialModal">
+    <div class="modal-content">
+      <button class="modal-close" data-close-modal="tutorialModal" aria-label="关闭">&#215;</button>
+      <div class="modal-title">如何获取 Personal Base Token</div>
+
+      <div class="tutorial-step">
+        <div class="step-num">1</div>
+        <div class="step-content">点击右上角 <b>插件</b> 图标</div>
+      </div>
+      <div class="tutorial-step">
+        <div class="step-num">2</div>
+        <div class="step-content">点击面板右下角 <b>「自定义插件」</b></div>
+      </div>
+      <div class="tutorial-step">
+        <div class="step-num">3</div>
+        <div class="step-content">点击 <b>「获取授权码」</b>，勾选 <b>「启用授权码」</b></div>
+      </div>
+      <div class="tutorial-step">
+        <div class="step-num">4</div>
+        <div class="step-content">复制生成的 Token，粘贴到授权码输入框</div>
+      </div>
+
+      <div class="notice">
+        <div class="notice-title">注意事项</div>
+        <ul>
+          <li>Token 只显示一次，请妥善保管</li>
+          <li>Token 权限等于文档所有者，请勿分享</li>
+          <li>建议定期更新 Token</li>
+        </ul>
+      </div>
+
+      <button class="btn btn-primary btn-block" id="closeTutorialModal" type="button">我知道了</button>
+    </div>
+  </div>
+
+  <!-- ==================== Result Detail ==================== -->
+  <div class="modal-overlay" id="resultDetailModal">
+    <div class="modal-content" style="max-width:340px;">
+      <button class="modal-close" data-close-modal="resultDetailModal" aria-label="关闭">&#215;</button>
+      <div class="modal-title">查询明细</div>
+      <div class="detail-list" id="resultDetailList"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" data-close-modal="resultDetailModal" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Credits Detail ==================== -->
+  <div class="modal-overlay" id="creditsDetailModal">
+    <div class="modal-content" style="max-width:340px;">
+      <button class="modal-close" data-close-modal="creditsDetailModal" aria-label="关闭">&#215;</button>
+      <div class="modal-title">额度明细</div>
+
+      <div class="credits-summary">
+        <div class="credits-summary-main">当前剩余 <strong id="creditsDetailBalance">0</strong> 个运单号</div>
+        <div class="credits-summary-sub" id="creditsDetailVip"></div>
+      </div>
+
+      <div class="detail-list" id="creditsDetailList"></div>
+
+      <div class="modal-footer" style="gap:8px;">
+        <button class="btn btn-secondary btn-sm" id="creditsLoadMoreBtn" type="button" style="display:none;">加载更多</button>
+        <button class="btn btn-primary btn-sm" id="creditsGoBuyBtn" type="button">购买额度</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback -->
+  <a class="group-fab"
+     href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=ffbh53f2-4c7b-48b6-9622-e5f42212aec3"
+     target="_blank" rel="noopener noreferrer" title="加入交流群" aria-label="加入交流群">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+      <circle cx="9" cy="7" r="4"/>
+      <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+      <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+    </svg>
+  </a>
+
+  <a class="feedback-fab"
+     href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=b3bpf991-bb08-41b0-b352-425eaef6f5b2"
+     target="_blank" rel="noopener noreferrer" title="意见反馈" aria-label="意见反馈">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
     </svg>
-    意见反馈
   </a>
 
 </body>
